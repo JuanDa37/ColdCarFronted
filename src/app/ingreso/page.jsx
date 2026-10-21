@@ -4,7 +4,68 @@
 import Link from "next/link";
 import "./ingreso.css";
 
+import {useState} from "react";
+import {useRouter} from "next/navigation";
+
 export default function Login() {
+
+    const router = useRouter();
+
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [cargando, setCargando] = useState(false);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError("");
+        setCargando(true);
+
+        try {
+            const response = await fetch("http://localhost:8095/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                }),
+            }
+        );
+        
+        const datos = await response.json().catch(() => null);
+
+        if (!response.ok){
+            throw new Error(
+                datos?.message || "Usuario o contraseña incorrectos"
+            );
+        }
+
+        console.log("Respuesta del servidor:", datos);
+
+        if(datos.role === "ADMIN"){
+            router.push("/dashboard_admin");
+        }else if (datos.role === "USER"){
+            router.push("/dashboard_user");
+        }else{
+            setError("El rol recibido no está autorizado.");
+        }
+        
+        
+        } catch (error) {
+            setError(
+                error.message || "No se pudo conectar con el servidor."
+            );
+            
+        }
+
+        finally {
+            setCargando(false);
+        }
+
+    }
+
     return (
         <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 px-4 py-10">
 
@@ -38,7 +99,7 @@ export default function Login() {
                 </div>
 
                 {/* Tarjeta de inicio de sesión */}
-                <form className="rounded-2xl border border-white/20 bg-white p-8 shadow-2xl sm:p-10">
+                <form className="rounded-2xl border border-white/20 bg-white p-8 shadow-2xl sm:p-10" onSubmit={handleSubmit}>
 
                     <div className="mb-8 text-center">
                         <h2 className="text-2xl font-bold text-slate-800">
@@ -82,6 +143,8 @@ export default function Login() {
                                 autoComplete="username"
                                 required
                                 className="h-12 w-full bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
                             />
                         </div>
                     </div>
@@ -118,16 +181,29 @@ export default function Login() {
                                 autoComplete="current-password"
                                 required
                                 className="h-12 w-full bg-transparent px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
                             />
                         </div>
                     </div>
 
+                    {error && (
+                        <p 
+                        
+                        role="alert"
+                        className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                        >
+                            {error}
+                        </p>
+                    )}
+                    
                     {/* Botón */}
                     <button
                         type="submit"
+                        disabled={cargando}
                         className="w-full rounded-xl bg-blue-600 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition duration-200 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-blue-600/30 focus:outline-none focus:ring-4 focus:ring-blue-500/30 active:translate-y-0"
                     >
-                        Ingresar al sistema
+                        {cargando ? "Verificando..." : "Ingresar al sistema"}
                         <span className="ml-2" aria-hidden="true">→</span>
                     </button>
 

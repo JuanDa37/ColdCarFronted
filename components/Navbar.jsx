@@ -11,10 +11,10 @@ export default function Navbar() {
 
     const links = [
         { name: "Inicio", href: "/", icon: "bx-home-alt-2" },
-        { name: "Nosotros", href: "/about", icon: "bx-info-circle" },
-        { name: "Servicios", href: "/services", icon: "bx-store" },
-        { name: "Marcas", href: "/brands", icon: "bx-car" },
-        { name: "Contacto", href: "/contact", icon: "bx-envelope" },
+        { name: "Nosotros", href: "#about", icon: "bx-info-circle" },
+        { name: "Servicios", href: "#services", icon: "bx-store" },
+        { name: "Marcas", href: "#brands", icon: "bx-car" },
+        { name: "Contacto", href: "#contact", icon: "bx-envelope" },
     ];
 
     // Cerrar el menú al cambiar de página
